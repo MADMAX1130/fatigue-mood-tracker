@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>疲劳 × 心情 × 睡眠记录</title>
+  <style>
+    :root{
+      --bg:#fff8f3;
+      --card:#ffffff;
+      --ink:#2f2a28;
+      --muted:#82746d;
+      --line:#f0dfd6;
+      --accent:#d98671;
+      --accent-2:#f1b49f;
+      --accent-3:#f7ddd1;
+      --green:#7da28b;
+      --blue:#7897b6;
+      --purple:#9c86b9;
+      --yellow:#d6a75d;
+      --danger:#d46b6b;
+      --shadow:0 18px 50px rgba(143,91,70,.13);
+      --radius:24px;
+      --radius-sm:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255,213,194,.8), transparent 32%),
+        radial-gradient(circle at 98% 8%, rgba(248,229,211,.9), transparent 28%),
+        linear-gradient(180deg,#fff9f5 0%,#fff5ef 48%,#fff8f3 100%);
+      min-height:100vh;
+      line-height:1.55;
+    }
+    .wrap{width:min(1180px,calc(100% - 28px));margin:0 auto;padding:28px 0 58px}
+    header.hero{
+      border:1px solid rgba(232,199,184,.85);
+      background:rgba(255,255,255,.72);
+      backdrop-filter:blur(12px);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      padding:28px;
+      position:relative;
+      overflow:hidden;
+    }
+    header.hero:after{
+      content:"";position:absolute;right:-80px;top:-90px;width:260px;height:260px;border-radius:50%;background:rgba(217,134,113,.14)
+    }
+    .hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,44px);letter-spacing:-.04em}
+    .hero p{margin:0;color:var(--muted);max-width:780px}
+    .hero .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#fff4ee;border:1px solid var(--line);color:#6f5f58;font-size:13px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px;align-items:start}
+    @media(max-width:920px){.grid{grid-template-columns:1fr}.wrap{width:min(100% - 18px,1180px);padding-top:14px}header.hero{padding:22px;border-radius:24px}}
+    .card{background:rgba(255,255,255,.86);border:1px solid rgba(234,208,196,.92);box-shadow:0 12px 34px rgba(143,91,70,.09);border-radius:var(--radius);padding:20px}
+    .card h2,.card h3{margin:0 0 14px;letter-spacing:-.02em}.card h2{font-size:22px}.card h3{font-size:18px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 10px}.section-title span{font-weight:700}.hint{font-size:13px;color:var(--muted)}
+    form .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+    form .row.two{grid-template-columns:repeat(2,1fr)}
+    form .row.one{grid-template-columns:1fr}
+    @media(max-width:720px){form .row,form .row.two{grid-template-columns:1fr}}
+    label{display:block;font-size:13px;font-weight:650;color:#5d504b;margin-bottom:6px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fffdfb;color:var(--ink);padding:11px 12px;font:inherit;outline:none;transition:.16s border,.16s box-shadow,.16s background}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 4px rgba(217,134,113,.13);background:#fff}
+    input[readonly]{background:#fff6f1;color:#7d6259;font-weight:700}
+    textarea{min-height:88px;resize:vertical}
+    .range-line{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;border:1px solid var(--line);padding:10px 12px;border-radius:16px;background:#fffdfb}
+    .range-line label{margin:0}.range-line input{padding:0;border:0;box-shadow:none}.score{min-width:34px;text-align:center;border-radius:999px;padding:5px 9px;background:var(--accent-3);font-weight:800;color:#7e5147}
+    input[type="range"]{accent-color:var(--accent);height:26px}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chip{border:1px solid var(--line);background:#fffdfb;color:#6f5f58;border-radius:999px;padding:8px 11px;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+    .chip.active{background:#ffe6dc;border-color:#ebb39f;color:#8b4f42;font-weight:700}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;transition:.15s transform,.15s opacity,.15s background;white-space:nowrap}
+    button:hover{transform:translateY(-1px)}button:active{transform:translateY(0)}
+    .primary{background:var(--accent);color:#fff}.secondary{background:#fff0e9;color:#8a574b;border:1px solid #edd1c5}.ghost{background:#fff;color:#7b6962;border:1px solid var(--line)}.danger{background:#fff0f0;color:#a64646;border:1px solid #f0caca}
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}}
+    .kpi{border:1px solid var(--line);background:linear-gradient(180deg,#fffdfb,#fff6f1);border-radius:20px;padding:14px}.kpi .num{font-size:28px;font-weight:850;letter-spacing:-.04em}.kpi .label{font-size:12px;color:var(--muted)}
+    .notice{background:#fff7ee;border:1px solid #f0dacd;border-radius:18px;padding:14px;color:#725f57;margin-top:14px}.notice strong{color:#7d4e43}
+    canvas{width:100%;height:260px;border:1px solid var(--line);border-radius:20px;background:#fffdfb;padding:8px}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}.legend-item{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.d1{background:var(--accent)}.d2{background:var(--blue)}.d3{background:var(--purple)}.d4{background:var(--green)}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar .left,.toolbar .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar select{width:auto;min-width:120px;padding:9px 12px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:20px;background:#fffdfb}.history{border-collapse:collapse;width:100%;min-width:1040px}.history th,.history td{padding:10px 11px;border-bottom:1px solid #f2e4dd;font-size:13px;text-align:left;vertical-align:top}.history th{position:sticky;top:0;background:#fff5ef;color:#6b5952;z-index:1}.history tr:last-child td{border-bottom:0}.history .small-actions{display:flex;gap:6px}.history button{padding:6px 9px;font-size:12px}
+    .empty{padding:22px;color:var(--muted);text-align:center}
+    details{border:1px solid var(--line);border-radius:18px;background:#fffdfb;padding:12px 14px;margin-top:14px}summary{cursor:pointer;font-weight:750;color:#705b54}.help-list{margin:10px 0 0;padding-left:20px;color:#75635c}.help-list li{margin:6px 0}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2f2a28;color:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.25s;z-index:9}.toast.show{opacity:1;bottom:34px}.hidden{display:none!important}.file-input{display:none}.small{font-size:12px;color:var(--muted)}
+    .status{display:flex;align-items:flex-start;gap:10px;border:1px solid #efd6c9;background:#fff7ee;border-radius:18px;padding:12px 14px;color:#705d55;margin:0 0 14px;font-size:14px}
+    .status strong{color:#7e4f43}.status .icon{font-size:18px;line-height:1}.status.empty-status{background:#fffdfb;color:#82746d}
+     .mini-note{font-size:12px;color:var(--muted);margin-top:6px}
+    .summary-panel{margin-top:14px;border:1px solid var(--line);background:linear-gradient(180deg,#fffdfb,#fff7f1);border-radius:22px;padding:14px}
+    .summary-panel h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:17px}
+    .summary-panel .summary-subtitle{font-size:12px;color:var(--muted);font-weight:500}
+    .summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+    .summary-item{border:1px solid #f1dfd6;background:#fff;border-radius:16px;padding:10px 11px}
+    .summary-item .name{font-size:12px;color:var(--muted)}
+    .summary-item .value{font-size:18px;font-weight:850;letter-spacing:-.02em;margin-top:2px}
+    .summary-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+    .summary-list li{background:#fff;border:1px solid #f1dfd6;border-radius:14px;padding:9px 10px;color:#725f57;font-size:13px}
+    .summary-empty{color:var(--muted);font-size:13px;padding:8px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>疲劳 × 心情 × 睡眠记录</h1>
+      <p>早上记录睡眠和醒来疲惫；晚上再次打开同一天记录时，网页会自动载入早上的内容，你只需要补充当天心情、事件和应对方式。</p>
+      <div class="badges">
+        <span class="badge">🌙 自动计算睡眠时长</span>
+        <span class="badge">📈 最近7天趋势</span>
+        <span class="badge">💭 记录具体心情事件</span>
+        <span class="badge">🔁 同一天自动载入历史</span>
+        <span class="badge">📝 7天数据总结栏</span>
+        <span class="badge">💾 本机自动保存，可导出备份</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <h2>今日记录</h2>
+        <form id="entryForm">
+          <div class="status empty-status" id="dateStatus"><span class="icon">🌤️</span><div><strong>分两次记也可以。</strong><br>早上先保存睡眠和疲惫；晚上选择同一日期时会自动载入已保存内容，只补充心情即可。</div></div>
+          <div class="section-title"><span>1. 早上记录：睡眠与醒来状态</span><span class="hint">只填日期；睡眠时长由时间自动计算</span></div>
+          <div class="row">
+            <div><label for="date">日期</label><input type="date" id="date" required></div>
+            <div><label for="bedtime">入睡时间</label><input type="time" id="bedtime"><div class="mini-note">早上填写；晚上会自动保留</div></div>
+            <div><label for="wakeTime">起床时间</label><input type="time" id="wakeTime"><div class="mini-note">早上填写；晚上会自动保留</div></div>
+          </div>
+          <div class="row">
+            <div><label for="sleepHours">睡眠时长(h)</label><input type="text" id="sleepHours" readonly placeholder="自动计算"></div>
+            <div><label for="nightWake">夜醒次数</label><input type="number" id="nightWake" min="0" step="1" value="0"></div>
+            <div><label for="dream">梦境情况</label><select id="dream"><option value="">未记录</option><option>无梦/不记得</option><option>少量梦</option><option>梦多</option><option>梦很累</option></select></div>
+          </div>
+
+          <div class="section-title"><span>2. 身体与脑雾</span><span class="hint">0=没有，10=非常明显</span></div>
+          <div class="row two">
+            <div class="range-line"><label for="sleepRecovery">睡眠恢复感</label><input type="range" id="sleepRecovery" min="0" max="10" value="5"><span class="score" data-for="sleepRecovery">5</span></div>
+            <div class="range-line"><label for="morningFatigue">醒来疲劳</label><input type="range" id="morningFatigue" min="0" max="10" value="5"><span class="score" data-for="morningFatigue">5</span></div>
+          </div>
+          <div class="row two">
+            <div class="range-line"><label for="sleepiness">困倦程度</label><input type="range" id="sleepiness" min="0" max="10" value="5"><span class="score" data-for="sleepiness">5</span></div>
+            <div class="range-line"><label for="brainFog">脑雾</label><input type="range" id="brainFog" min="0" max="10" value="5"><span class="score" data-for="brainFog">5</span></div>
+          </div>
+          <div class="row two">
+            <div class="range-line"><label for="limbHeaviness">四肢沉重</label><input type="range" id="limbHeaviness" min="0" max="10" value="5"><span class="score" data-for="limbHeaviness">5</span></div>
+            <div class="range-line"><label for="bodyAche">身体酸痛</label><input type="range" id="bodyAche" min="0" max="10" value="5"><span class="score" data-for="bodyAche">5</span></div>
+          </div>
+
+          <div class="section-title"><span>3. 晚上补充：心情与事件</span><span class="hint">同一天已保存的早上数据会自动带出</span></div>
+          <div class="row one">
+            <div class="range-line"><label for="moodBurden">心情负荷/压力</label><input type="range" id="moodBurden" min="0" max="10" value="5"><span class="score" data-for="moodBurden">5</span></div>
+          </div>
+          <label>具体心情</label>
+          <div class="chips" id="emotionChips">
+            <span class="chip" data-emotion="焦虑">焦虑</span><span class="chip" data-emotion="委屈">委屈</span><span class="chip" data-emotion="烦躁">烦躁</span><span class="chip" data-emotion="失落">失落</span><span class="chip" data-emotion="紧绷">紧绷</span><span class="chip" data-emotion="平静">平静</span><span class="chip" data-emotion="开心">开心</span><span class="chip" data-emotion="疲惫">疲惫</span>
+          </div>
+          <div class="row one" style="margin-top:10px">
+            <div><label for="mainEmotion">其他情绪/补充</label><input type="text" id="mainEmotion" placeholder="例如：担心被误解、很想逃开、松了一口气"></div>
+          </div>
+          <div class="row two">
+            <div><label for="event">影响心情的具体事件</label><textarea id="event" placeholder="今天/昨天发生了什么？例如：和朋友聊天后一直担心对方失望"></textarea></div>
+            <div><label for="autoThought">自动想法</label><textarea id="autoThought" placeholder="脑子里冒出来的想法。例：是不是我做错了？她会不会不开心？"></textarea></div>
+          </div>
+          <div class="row two">
+            <div><label for="bodyFeeling">身体感受</label><textarea id="bodyFeeling" placeholder="例：肩颈紧、胸口闷、胃不舒服、眼睛沉"></textarea></div>
+            <div><label for="coping">今日应对方式</label><textarea id="coping" placeholder="例：散步20分钟、洗热水澡、写下担心、减少刷手机"></textarea></div>
+          </div>
+
+          <div class="section-title"><span>4. 其他影响因素</span><span class="hint">帮助排查月经、饮食、补剂影响</span></div>
+          <div class="row">
+            <div><label for="menstrualCycle">月经周期</label><select id="menstrualCycle"><option value="">未记录</option><option>经前</option><option>经期</option><option>经后</option><option>排卵期附近</option><option>不确定</option><option>不适用</option></select></div>
+            <div><label for="diet">饮食情况</label><input type="text" id="diet" placeholder="例：红肉少/吃了牛肉/外卖/蔬菜少"></div>
+            <div><label for="supplements">补剂/药物</label><input type="text" id="supplements" placeholder="例：维D1000IU、镁200mg、铁剂等"></div>
+          </div>
+          <div class="row one"><div><label for="notes">备注</label><textarea id="notes" placeholder="其他想记录的事"></textarea></div></div>
+
+          <div class="actions">
+            <button type="submit" class="primary">保存/更新这一天</button>
+            <button type="button" class="secondary" id="clearForm">清空当前表单</button>
+            <button type="button" class="ghost" id="fillToday">填入今天日期</button>
+          </div>
+        </form>
+      </main>
+
+      <aside class="card">
+        <div class="toolbar">
+          <h2 style="margin:0">最近7天总结</h2>
+          <select id="rangeSelect" title="显示范围"><option value="7">近7天</option><option value="14">近14天</option><option value="30">近30天</option><option value="all">全部</option></select>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="notice" id="insight">记录满3天后，这里会自动生成观察提示。</div>
+        <div class="summary-panel">
+          <h3>7天数据总结栏 <span class="summary-subtitle">自动读取最近7天</span></h3>
+          <div id="weeklySummary" class="summary-empty">记录满1天后，这里会整理近7天的睡眠、疲劳、脑雾、心情和关键事件。</div>
+        </div>
+        <details>
+          <summary>怎么用这个记录？</summary>
+          <ul class="help-list">
+            <li>早上记录睡眠、疲劳、脑雾和身体酸沉后保存；晚上再次打开同一天，早上的内容会自动载入，不需要重复填写。</li>
+            <li>“入睡时间”和“起床时间”会自动换算睡眠时长，跨午夜会自动处理。</li>
+            <li>连续记录7–14天后，看疲劳是否更受睡眠、心情压力、月经周期或饮食补剂影响。</li>
+            <li>数据保存在当前手机/浏览器本地。建议每周导出一次 CSV 或 JSON 备份。</li>
+          </ul>
+        </details>
+      </aside>
+    </div>
+
+    <section class="card" style="margin-top:18px">
+      <div class="toolbar">
+        <div class="left"><h2 style="margin:0">趋势图</h2><span class="small">数值越高代表越明显；睡眠恢复感越高越好</span></div>
+        <div class="right"><button class="ghost" id="redrawChart">刷新图表</button></div>
+      </div>
+      <canvas id="trendCanvas" width="980" height="330" aria-label="趋势图"></canvas>
+      <div class="legend"><span class="legend-item"><i class="dot d1"></i>醒来疲劳</span><span class="legend-item"><i class="dot d2"></i>脑雾</span><span class="legend-item"><i class="dot d3"></i>心情负荷</span><span class="legend-item"><i class="dot d4"></i>睡眠恢复感</span></div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="toolbar">
+        <div class="left"><h2 style="margin:0">历史记录</h2><span class="small" id="recordCount"></span></div>
+        <div class="right">
+          <button class="secondary" id="exportCSV">导出 CSV</button>
+          <button class="secondary" id="exportJSON">导出 JSON</button>
+          <button class="ghost" id="importBtn">导入备份</button>
+          <button class="danger" id="resetAll">清空全部</button>
+          <input class="file-input" id="fileImport" type="file" accept=".json,.csv,text/csv,application/json">
+        </div>
+      </div>
+      <div class="table-wrap" id="tableWrap"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast">已保存</div>
+
+
+<script>
+(function(){
+  var STORAGE_KEY = "fatigueMoodSleepRecords.v6";
+  var form = null;
+  var records = [];
+  var rangeIds = ["sleepRecovery","morningFatigue","sleepiness","brainFog","limbHeaviness","bodyAche","moodBurden"];
+  var textFieldIds = ["date","bedtime","wakeTime","dream","mainEmotion","event","autoThought","bodyFeeling","menstrualCycle","diet","supplements","coping","notes"];
+  var headers = [
+    ["date","日期"],["bedtime","入睡时间"],["wakeTime","起床时间"],["sleepHours","睡眠时长(h)"],["nightWake","夜醒次数"],["dream","梦境情况"],
+    ["sleepRecovery","睡眠恢复感"],["morningFatigue","醒来疲劳"],["sleepiness","困倦程度"],["brainFog","脑雾"],["limbHeaviness","四肢沉重"],["bodyAche","身体酸痛"],["moodBurden","心情负荷"],
+    ["emotionTags","具体心情"],["mainEmotion","其他情绪"],["event","影响心情的具体事件"],["autoThought","自动想法"],["bodyFeeling","身体感受"],["menstrualCycle","月经周期"],["diet","饮食情况"],["supplements","补剂/药物"],["coping","今日应对方式"],["notes","备注"],["updatedAt","更新时间"]
+  ];
+
+  function boot(){
+    form = byId("entryForm");
+    records = loadRecords();
+    bindEvents();
+    setToday(true);
+    populateForSelectedDate(true);
+    updateScores();
+    calcSleepHours();
+    renderAll();
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  function byId(id){ return document.getElementById(id); }
+  function safeGetStorage(key){ try { return window.localStorage ? localStorage.getItem(key) : null; } catch(e){ return null; } }
+  function safeSetStorage(key, value){ try { if(window.localStorage) localStorage.setItem(key, value); return true; } catch(e){ return false; } }
+
+  function loadRecords(){
+    var txt = safeGetStorage(STORAGE_KEY) || safeGetStorage("fatigueMoodSleepRecords.v5") || safeGetStorage("fatigueMoodSleepRecords.v4") || safeGetStorage("fatigueMoodSleepRecords.v3") || "[]";
+    try { var arr = JSON.parse(txt); return Object.prototype.toString.call(arr) === "[object Array]" ? arr : []; }
+    catch(e){ return []; }
+  }
+  function persist(){
+    records.sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||"")); });
+    var ok = safeSetStorage(STORAGE_KEY, JSON.stringify(records));
+    if(!ok) toast("本地保存失败：请用 Safari/Chrome 打开，不要用文件预览器");
+  }
+  function addEvt(el, names, fn){
+    if(!el) return;
+    for(var i=0;i<names.length;i++) el.addEventListener(names[i], fn, false);
+  }
+  function bindEvents(){
+    for(var i=0;i<rangeIds.length;i++){
+      addEvt(byId(rangeIds[i]), ["input","change","touchend","mouseup","keyup"], updateScores);
+    }
+    addEvt(byId("bedtime"), ["input","change","blur","keyup"], calcSleepHours);
+    addEvt(byId("wakeTime"), ["input","change","blur","keyup"], calcSleepHours);
+    addEvt(byId("date"), ["change","input"], function(){ populateForSelectedDate(false); });
+    addEvt(byId("fillToday"), ["click"], function(){ setToday(true); populateForSelectedDate(false); });
+    addEvt(byId("clearForm"), ["click"], function(){ resetForm(true); });
+    addEvt(byId("rangeSelect"), ["change"], renderAll);
+    addEvt(byId("redrawChart"), ["click"], renderAll);
+    addEvt(byId("exportCSV"), ["click"], exportCSV);
+    addEvt(byId("exportJSON"), ["click"], exportJSON);
+    addEvt(byId("importBtn"), ["click"], function(){ byId("fileImport").click(); });
+    addEvt(byId("fileImport"), ["change"], importFile);
+    addEvt(byId("resetAll"), ["click"], resetAll);
+    addEvt(byId("emotionChips"), ["click"], function(e){
+      var target = e.target || e.srcElement;
+      if(target && target.className && String(target.className).indexOf("chip") >= 0){
+        if(String(target.className).indexOf("active") >= 0) target.className = target.className.replace(/\s*active/g, "");
+        else target.className += " active";
+      }
+    });
+    if(form) form.addEventListener("submit", saveEntry, false);
+  }
+
+  function localDateString(d){
+    var y = d.getFullYear();
+    var m = String(d.getMonth()+1); if(m.length<2) m = "0" + m;
+    var day = String(d.getDate()); if(day.length<2) day = "0" + day;
+    return y + "-" + m + "-" + day;
+  }
+  function setToday(force){
+    var el = byId("date");
+    if(force || !el.value) el.value = localDateString(new Date());
+  }
+  function timeToMinutes(t){
+    if(!t) return null;
+    var parts = String(t).split(":");
+    if(parts.length < 2) return null;
+    var h = Number(parts[0]), m = Number(parts[1]);
+    if(isNaN(h) || isNaN(m)) return null;
+    return h*60 + m;
+  }
+  function calcSleepHours(){
+    var b = timeToMinutes(byId("bedtime").value);
+    var w = timeToMinutes(byId("wakeTime").value);
+    var out = byId("sleepHours");
+    if(b === null || w === null){ out.value = ""; return null; }
+    var diff = w - b;
+    if(diff <= 0) diff += 1440;
+    var h = Math.round((diff/60)*10)/10;
+    out.value = h.toFixed(1);
+    return h;
+  }
+  function updateScores(){
+    for(var i=0;i<rangeIds.length;i++){
+      var id = rangeIds[i];
+      var el = byId(id);
+      var score = document.querySelector('[data-for="' + id + '"]');
+      if(el && score) score.textContent = el.value;
+    }
+  }
+  function selectedEmotions(){
+    var chips = document.querySelectorAll("#emotionChips .chip.active");
+    var arr = [];
+    for(var i=0;i<chips.length;i++) arr.push(chips[i].getAttribute("data-emotion"));
+    return arr;
+  }
+  function setSelectedEmotions(tags){
+    var lookup = {};
+    if(Object.prototype.toString.call(tags) === "[object Array]"){
+      for(var i=0;i<tags.length;i++) lookup[String(tags[i])] = true;
+    } else {
+      var parts = String(tags||"").split(/[，,、]/);
+      for(var j=0;j<parts.length;j++){ var s = trim(parts[j]); if(s) lookup[s] = true; }
+    }
+    var chips = document.querySelectorAll("#emotionChips .chip");
+    for(var k=0;k<chips.length;k++){
+      var c = chips[k];
+      var active = !!lookup[c.getAttribute("data-emotion")];
+      c.className = active ? "chip active" : "chip";
+    }
+  }
+  function trim(s){ return String(s||"").replace(/^\s+|\s+$/g, ""); }
+
+  function populateForSelectedDate(silent){
+    var date = byId("date").value;
+    if(!date){ updateDateStatus(null); return; }
+    var existing = findByDate(date);
+    if(existing){
+      fillFormFromRecord(existing);
+      updateDateStatus(existing);
+      if(!silent) toast("已载入这一天的历史记录，可继续补充");
+    } else {
+      resetForm(true, true);
+      byId("date").value = date;
+      updateDateStatus(null);
+      if(!silent) toast("这是新的一天，尚无历史记录");
+    }
+  }
+  function findByDate(date){
+    for(var i=0;i<records.length;i++) if(records[i].date === date) return records[i];
+    return null;
+  }
+  function fillFormFromRecord(r){
+    for(var i=0;i<textFieldIds.length;i++){
+      var id = textFieldIds[i], el = byId(id);
+      if(el) el.value = r[id] || "";
+    }
+    byId("nightWake").value = valueOr(r.nightWake, 0);
+    for(var j=0;j<rangeIds.length;j++){
+      var rid = rangeIds[j]; byId(rid).value = valueOr(r[rid], 5);
+    }
+    setSelectedEmotions(r.emotionTags || []);
+    updateScores();
+    calcSleepHours();
+  }
+  function valueOr(v, fallback){ return (v === undefined || v === null || v === "") ? fallback : v; }
+  function updateDateStatus(existing){
+    var box = byId("dateStatus"), date = byId("date").value;
+    if(!box) return;
+    if(existing){
+      box.className = "status";
+      box.innerHTML = '<span class="icon">🔁</span><div><strong>' + escapeHtml(date) + ' 已有记录，已自动载入。</strong><br>现在可以直接补充/修改心情、事件、自动想法或应对方式；早上保存过的疲劳、脑雾、睡眠数据会保留。</div>';
+    } else {
+      box.className = "status empty-status";
+      box.innerHTML = '<span class="icon">🌤️</span><div><strong>' + escapeHtml(date || "今天") + ' 还没有记录。</strong><br>早上先填睡眠和醒来疲惫；晚上再次打开同一天会自动载入，不需要重复填早上的分数。</div>';
+    }
+  }
+  function getVal(id){ var el = byId(id); return trim(el ? el.value : ""); }
+  function numVal(id){ var el = byId(id); if(!el || el.value === "") return ""; return Number(el.value); }
+  function saveEntry(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var date = getVal("date");
+    if(!date){ toast("请先填写日期"); return false; }
+    var sleepHours = calcSleepHours();
+    var record = {
+      date:date,
+      bedtime:getVal("bedtime"), wakeTime:getVal("wakeTime"), sleepHours:(sleepHours === null ? "" : sleepHours),
+      nightWake:numVal("nightWake"), dream:getVal("dream"),
+      sleepRecovery:numVal("sleepRecovery"), morningFatigue:numVal("morningFatigue"), sleepiness:numVal("sleepiness"), brainFog:numVal("brainFog"), limbHeaviness:numVal("limbHeaviness"), bodyAche:numVal("bodyAche"), moodBurden:numVal("moodBurden"),
+      emotionTags:selectedEmotions(), mainEmotion:getVal("mainEmotion"), event:getVal("event"), autoThought:getVal("autoThought"), bodyFeeling:getVal("bodyFeeling"), menstrualCycle:getVal("menstrualCycle"), diet:getVal("diet"), supplements:getVal("supplements"), coping:getVal("coping"), notes:getVal("notes"), updatedAt:(new Date()).toISOString()
+    };
+    var idx = indexByDate(date);
+    if(idx >= 0){ records[idx] = merge(records[idx], record); toast("已更新这一天的记录"); }
+    else { records.push(record); toast("已保存今日记录"); }
+    persist();
+    updateDateStatus(findByDate(date));
+    renderAll();
+    return false;
+  }
+  function merge(a,b){ var o = {}, k; for(k in a) if(a.hasOwnProperty(k)) o[k]=a[k]; for(k in b) if(b.hasOwnProperty(k)) o[k]=b[k]; return o; }
+  function indexByDate(date){ for(var i=0;i<records.length;i++) if(records[i].date === date) return i; return -1; }
+  function resetForm(keepDate, suppressToast){
+    var currentDate = byId("date").value;
+    if(form) form.reset();
+    for(var i=0;i<rangeIds.length;i++) byId(rangeIds[i]).value = 5;
+    byId("nightWake").value = 0;
+    setSelectedEmotions([]);
+    if(keepDate) byId("date").value = currentDate || localDateString(new Date());
+    else setToday(true);
+    updateScores();
+    calcSleepHours();
+    updateDateStatus(findByDate(byId("date").value));
+    if(!suppressToast) toast("表单已清空");
+  }
+
+  function filteredRecords(){
+    var val = byId("rangeSelect").value;
+    var sorted = records.slice().sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||"")); });
+    if(val === "all") return sorted;
+    var n = Number(val), cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - n + 1);
+    var cut = localDateString(cutoff);
+    var out = [];
+    for(var i=0;i<sorted.length;i++) if(String(sorted[i].date) >= cut) out.push(sorted[i]);
+    return out;
+  }
+  function renderAll(){
+    var chosen = filteredRecords();
+    renderKpis(chosen); renderInsight(chosen); renderWeeklySummary(); renderChart(chosen); renderTable(chosen);
+  }
+  function avg(arr,key){
+    var sum = 0, count = 0;
+    for(var i=0;i<arr.length;i++){
+      var v = Number(arr[i][key]);
+      if(!isNaN(v) && arr[i][key] !== ""){ sum += v; count++; }
+    }
+    return count ? sum/count : null;
+  }
+  function fmt(n,digits){ if(digits === undefined) digits = 1; return n === null ? "—" : Number(n).toFixed(digits); }
+  function renderKpis(arr){
+    var kpis = [
+      ["记录天数", arr.length ? String(arr.length) : "0", "天"],
+      ["平均睡眠", fmt(avg(arr,"sleepHours")), "小时"],
+      ["平均疲劳", fmt(avg(arr,"morningFatigue")), "/10"],
+      ["平均脑雾", fmt(avg(arr,"brainFog")), "/10"],
+      ["平均心情负荷", fmt(avg(arr,"moodBurden")), "/10"],
+      ["高疲劳天数", String(countWhere(arr,"morningFatigue",7)), "天"]
+    ];
+    var html = "";
+    for(var i=0;i<kpis.length;i++) html += '<div class="kpi"><div class="num">' + escapeHtml(kpis[i][1]) + '</div><div class="label">' + escapeHtml(kpis[i][0]) + ' ' + escapeHtml(kpis[i][2]) + '</div></div>';
+    byId("kpis").innerHTML = html;
+    byId("recordCount").textContent = "共 " + records.length + " 条，本页显示 " + arr.length + " 条";
+  }
+  function countWhere(arr,key,min){ var c=0; for(var i=0;i<arr.length;i++){ var v=Number(arr[i][key]); if(!isNaN(v) && v>=min) c++; } return c; }
+  function correlation(arr,xKey,yKey){
+    var pairs=[], i;
+    for(i=0;i<arr.length;i++){
+      var x=Number(arr[i][xKey]), y=Number(arr[i][yKey]);
+      if(!isNaN(x) && !isNaN(y)) pairs.push([x,y]);
+    }
+    if(pairs.length<3) return null;
+    var sx=0, sy=0; for(i=0;i<pairs.length;i++){ sx+=pairs[i][0]; sy+=pairs[i][1]; }
+    var ax=sx/pairs.length, ay=sy/pairs.length, num=0, dx=0, dy=0;
+    for(i=0;i<pairs.length;i++){ var xx=pairs[i][0]-ax, yy=pairs[i][1]-ay; num+=xx*yy; dx+=xx*xx; dy+=yy*yy; }
+    if(dx===0 || dy===0) return null;
+    return num/Math.sqrt(dx*dy);
+  }
+  function lastNDaysRecords(n){
+    var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - n + 1);
+    var cut = localDateString(cutoff), out=[];
+    for(var i=0;i<records.length;i++) if(String(records[i].date) >= cut) out.push(records[i]);
+    out.sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||"")); });
+    return out;
+  }
+  function maxRecord(arr,key){
+    var best = null;
+    for(var i=0;i<arr.length;i++){
+      var v = Number(arr[i][key]);
+      if(isNaN(v)) continue;
+      if(!best || v > Number(best[key])) best = arr[i];
+    }
+    return best;
+  }
+  function topEmotionTags(arr){
+    var counts = {}, i,j;
+    for(i=0;i<arr.length;i++){
+      var tags = arr[i].emotionTags || [];
+      for(j=0;j<tags.length;j++) counts[tags[j]] = (counts[tags[j]] || 0) + 1;
+    }
+    var entries = [];
+    for(var k in counts) if(counts.hasOwnProperty(k)) entries.push([k,counts[k]]);
+    entries.sort(function(a,b){ return b[1]-a[1]; });
+    var out=[]; for(i=0;i<entries.length && i<3;i++) out.push(entries[i][0] + "×" + entries[i][1]);
+    return out;
+  }
+  function renderWeeklySummary(){
+    var box = byId("weeklySummary"); if(!box) return;
+    var arr = lastNDaysRecords(7);
+    if(!arr.length){ box.className="summary-empty"; box.innerHTML="还没有近7天记录。早上保存一次睡眠与疲惫后，这里会自动生成总结。"; return; }
+    var aSleep=avg(arr,"sleepHours"), aRec=avg(arr,"sleepRecovery"), aFat=avg(arr,"morningFatigue"), aSleepy=avg(arr,"sleepiness"), aFog=avg(arr,"brainFog"), aHeavy=avg(arr,"limbHeaviness"), aAche=avg(arr,"bodyAche"), aMood=avg(arr,"moodBurden");
+    var worstFatigue=maxRecord(arr,"morningFatigue"), worstFog=maxRecord(arr,"brainFog"), worstMood=maxRecord(arr,"moodBurden");
+    var highFatigue=countWhere(arr,"morningFatigue",7), highFog=countWhere(arr,"brainFog",7), highMood=countWhere(arr,"moodBurden",7);
+    var shortSleep=0, lowRecovery=0, i;
+    for(i=0;i<arr.length;i++){ if(Number(arr[i].sleepHours)>0 && Number(arr[i].sleepHours)<7) shortSleep++; if(Number(arr[i].sleepRecovery)<=4) lowRecovery++; }
+    var moodFat=correlation(arr,"moodBurden","morningFatigue"), recFat=correlation(arr,"sleepRecovery","morningFatigue");
+    var tags=topEmotionTags(arr), recentEvents=[];
+    for(i=0;i<arr.length;i++){ if(arr[i].event) recentEvents.push(String(arr[i].date).slice(5) + "：" + arr[i].event); }
+    recentEvents = recentEvents.slice(Math.max(0, recentEvents.length-3));
+    var clues=[];
+    if(highFatigue) clues.push("近7天有 " + highFatigue + " 天醒来疲劳≥7，说明疲劳不是偶发。");
+    if(lowRecovery) clues.push("有 " + lowRecovery + " 天睡眠恢复感≤4，优先观察“睡够但没恢复”。");
+    if(shortSleep) clues.push("有 " + shortSleep + " 天睡眠少于7小时，睡眠总量可能参与影响。");
+    if(highMood) clues.push("有 " + highMood + " 天心情负荷≥7，情绪压力可能在放大身体疲惫。");
+    if(moodFat !== null && moodFat > .45) clues.push("心情负荷与醒来疲劳同向波动较明显（r≈" + moodFat.toFixed(2) + "）。");
+    if(recFat !== null && recFat < -.45) clues.push("睡眠恢复感越低、醒来疲劳越高的趋势较明显（r≈" + recFat.toFixed(2) + "）。");
+    if(!clues.length) clues.push("目前近7天还没有特别突出的单一线索，继续记录到14天会更稳定。");
+    var items = [["记录天数",arr.length+"/7天"],["平均睡眠",fmt(aSleep)+" h"],["睡眠恢复感",fmt(aRec)+"/10"],["醒来疲劳",fmt(aFat)+"/10"],["困倦程度",fmt(aSleepy)+"/10"],["脑雾",fmt(aFog)+"/10"],["四肢沉重",fmt(aHeavy)+"/10"],["身体酸痛",fmt(aAche)+"/10"],["心情负荷",fmt(aMood)+"/10"],["高疲劳/脑雾",highFatigue+" / "+highFog+" 天"]];
+    var peaks=[];
+    if(worstFatigue) peaks.push("最疲劳：" + String(worstFatigue.date).slice(5) + "，" + worstFatigue.morningFatigue + "/10");
+    if(worstFog) peaks.push("脑雾最高：" + String(worstFog.date).slice(5) + "，" + worstFog.brainFog + "/10");
+    if(worstMood) peaks.push("心情负荷最高：" + String(worstMood.date).slice(5) + "，" + worstMood.moodBurden + "/10");
+    if(tags.length) peaks.push("常见情绪：" + tags.join("、"));
+    var html='<div class="summary-grid">';
+    for(i=0;i<items.length;i++) html += '<div class="summary-item"><div class="name">' + escapeHtml(items[i][0]) + '</div><div class="value">' + escapeHtml(items[i][1]) + '</div></div>';
+    html += '</div><ul class="summary-list">';
+    for(i=0;i<peaks.length;i++) html += '<li>' + escapeHtml(peaks[i]) + '</li>';
+    for(i=0;i<clues.length;i++) html += '<li>' + escapeHtml(clues[i]) + '</li>';
+    if(recentEvents.length) html += '<li><strong>最近事件：</strong><br>' + recentEvents.map(escapeHtml).join('<br>') + '</li>';
+    html += '</ul>';
+    box.className=""; box.innerHTML=html;
+  }
+  function renderInsight(arr){
+    var box = byId("insight");
+    if(arr.length < 3){ box.innerHTML = "记录满3天后，这里会自动生成观察提示。"; return; }
+    var aFat=avg(arr,"morningFatigue"), aFog=avg(arr,"brainFog"), aMood=avg(arr,"moodBurden"), aSleep=avg(arr,"sleepHours"), aRec=avg(arr,"sleepRecovery");
+    var moodFat=correlation(arr,"moodBurden","morningFatigue"), recFat=correlation(arr,"sleepRecovery","morningFatigue"), coDays=0, i;
+    for(i=0;i<arr.length;i++) if(Number(arr[i].moodBurden)>=7 && Number(arr[i].morningFatigue)>=7) coDays++;
+    var messages=[];
+    if(aSleep !== null && aSleep < 7) messages.push("平均睡眠时长偏短，疲劳可能首先受睡眠总量影响。");
+    if(aRec !== null && aRec <= 4) messages.push("睡眠恢复感偏低，说明“睡了但没恢复”的线索比较明显。");
+    if(aFat !== null && aFat >= 6.5) messages.push("醒来疲劳平均值偏高，建议继续观察铁蛋白、睡眠质量和月经/饮食因素。");
+    if(aFog !== null && aFog >= 6) messages.push("脑雾平均值偏高，可以重点看它是否和压力、睡眠恢复感、补剂/饮食变化同向波动。");
+    if(aMood !== null && aMood >= 6) messages.push("心情负荷偏高，近期情绪压力可能是疲劳的放大器。");
+    if(moodFat !== null && moodFat > .45) messages.push("心情负荷和醒来疲劳呈较明显同向关系（相关系数约 " + moodFat.toFixed(2) + "）。");
+    if(recFat !== null && recFat < -.45) messages.push("睡眠恢复感越低，醒来疲劳越高的趋势较明显（相关系数约 " + recFat.toFixed(2) + "）。");
+    if(coDays >= 2) messages.push("有 " + coDays + " 天同时出现高心情负荷和高疲劳，可以回看这些天的具体事件。");
+    if(!messages.length) messages.push("目前没有单一特别突出的线索，建议继续记录到7–14天再判断。");
+    var html="<strong>自动观察：</strong><br>";
+    for(i=0;i<messages.length;i++) html += "• " + escapeHtml(messages[i]) + (i<messages.length-1 ? "<br>" : "");
+    box.innerHTML = html;
+  }
+  function renderChart(arr){
+    var canvas=byId("trendCanvas"); if(!canvas || !canvas.getContext) return;
+    var ctx=canvas.getContext("2d");
+    var dpr=window.devicePixelRatio || 1;
+    var rect=canvas.getBoundingClientRect();
+    if(rect.width){ canvas.width=Math.floor(rect.width*dpr); canvas.height=Math.floor(330*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+    var w=canvas.width/dpr, h=canvas.height/dpr;
+    ctx.clearRect(0,0,w,h); ctx.fillStyle="#fffdfb"; ctx.fillRect(0,0,w,h);
+    var pad={l:42,r:18,t:24,b:44}; var plotW=w-pad.l-pad.r, plotH=h-pad.t-pad.b;
+    ctx.strokeStyle="#f0dfd6"; ctx.lineWidth=1; ctx.fillStyle="#927c74"; ctx.font="12px sans-serif";
+    for(var i=0;i<=5;i++){ var yy=pad.t+plotH*(i/5); ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke(); ctx.fillText(String(10-i*2),10,yy+4); }
+    if(!arr.length){ ctx.fillStyle="#82746d"; ctx.font="15px sans-serif"; ctx.fillText("暂无记录。保存几天后这里会显示趋势。", pad.l, pad.t+40); return; }
+    var data=arr.slice(Math.max(0, arr.length-30));
+    function x(i){ return data.length===1 ? pad.l + plotW/2 : pad.l + plotW*(i/(data.length-1)); }
+    function y(v){ return pad.t + plotH*(1-Number(v)/10); }
+    var series=[["morningFatigue","#d98671"],["brainFog","#7897b6"],["moodBurden","#9c86b9"],["sleepRecovery","#7da28b"]];
+    for(var s=0;s<series.length;s++){
+      var key=series[s][0], color=series[s][1]; ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.beginPath(); var started=false;
+      for(i=0;i<data.length;i++){ var v=Number(data[i][key]); if(isNaN(v)) continue; if(!started){ ctx.moveTo(x(i),y(v)); started=true; } else ctx.lineTo(x(i),y(v)); }
+      ctx.stroke(); ctx.fillStyle=color;
+      for(i=0;i<data.length;i++){ var pv=Number(data[i][key]); if(isNaN(pv)) continue; ctx.beginPath(); ctx.arc(x(i),y(pv),3.4,0,Math.PI*2); ctx.fill(); }
+    }
+    ctx.fillStyle="#927c74"; ctx.font="11px sans-serif";
+    for(i=0;i<data.length;i++) if(i===0 || i===data.length-1 || data.length<=8 || i%Math.ceil(data.length/6)===0) ctx.fillText(String(data[i].date||"").slice(5), x(i)-14, h-18);
+  }
+  function renderTable(arr){
+    var wrap=byId("tableWrap");
+    if(!records.length){ wrap.innerHTML='<div class="empty">还没有记录。先填写今天的状态吧。</div>'; return; }
+    var rows=arr.slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+    var html='<table class="history"><thead><tr><th>日期</th><th>睡眠</th><th>疲劳/脑雾</th><th>心情</th><th>事件与想法</th><th>影响因素</th><th>操作</th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      html += '<tr><td><strong>'+escapeHtml(r.date||"")+'</strong><br><span class="small">'+escapeHtml(formatTime(r.updatedAt))+'</span></td>';
+      html += '<td>'+escapeHtml(r.bedtime||"—")+' → '+escapeHtml(r.wakeTime||"—")+'<br><strong>'+escapeHtml(valueOr(r.sleepHours,"—"))+' h</strong><br><span class="small">夜醒 '+escapeHtml(valueOr(r.nightWake,"—"))+'；'+escapeHtml(r.dream||"未记")+'</span></td>';
+      html += '<td>疲劳 '+scorePill(r.morningFatigue)+'　脑雾 '+scorePill(r.brainFog)+'<br>困倦 '+scorePill(r.sleepiness)+'　沉重 '+scorePill(r.limbHeaviness)+'<br>酸痛 '+scorePill(r.bodyAche)+'　恢复 '+scorePill(r.sleepRecovery)+'</td>';
+      html += '<td>负荷 '+scorePill(r.moodBurden)+'<br>'+escapeHtml((r.emotionTags||[]).join("、") || "—")+'<br><span class="small">'+escapeHtml(r.mainEmotion||"")+'</span></td>';
+      html += '<td><strong>事件：</strong>'+escapeHtml(r.event||"—")+'<br><strong>想法：</strong>'+escapeHtml(r.autoThought||"—")+'<br><strong>身体：</strong>'+escapeHtml(r.bodyFeeling||"—")+'</td>';
+      html += '<td>周期：'+escapeHtml(r.menstrualCycle||"—")+'<br>饮食：'+escapeHtml(r.diet||"—")+'<br>补剂：'+escapeHtml(r.supplements||"—")+'</td>';
+      html += '<td><div class="small-actions"><button class="ghost" data-edit="'+escapeAttr(r.date)+'">编辑</button><button class="danger" data-del="'+escapeAttr(r.date)+'">删除</button></div></td></tr>';
+    }
+    html += '</tbody></table>'; wrap.innerHTML=html;
+    var edits=wrap.querySelectorAll("[data-edit]");
+    for(i=0;i<edits.length;i++) addEvt(edits[i],["click"],function(){ editRecord(this.getAttribute("data-edit")); });
+    var dels=wrap.querySelectorAll("[data-del]");
+    for(i=0;i<dels.length;i++) addEvt(dels[i],["click"],function(){ deleteRecord(this.getAttribute("data-del")); });
+  }
+  function scorePill(v){
+    if(v === "" || v === undefined || v === null) return "—";
+    var n=Number(v), bg=n>=7?"#fff0f0":(n<=3?"#eef7f1":"#fff6e7"), color=n>=7?"#a64646":(n<=3?"#4c7a5c":"#8a6a32");
+    return '<span style="display:inline-block;min-width:26px;text-align:center;border-radius:999px;background:'+bg+';color:'+color+';font-weight:800;padding:1px 7px">'+escapeHtml(v)+'</span>';
+  }
+  function editRecord(date){ var r=findByDate(date); if(!r) return; fillFormFromRecord(r); updateDateStatus(r); window.scrollTo(0,0); toast("已载入记录，可修改后保存"); }
+  function deleteRecord(date){
+    if(!confirm("确定删除 " + date + " 的记录吗？")) return;
+    var out=[]; for(var i=0;i<records.length;i++) if(records[i].date!==date) out.push(records[i]);
+    records=out; persist(); updateDateStatus(findByDate(byId("date").value)); renderAll(); toast("已删除");
+  }
+  function resetAll(){
+    if(!records.length) return;
+    if(!confirm("确定清空全部本地记录吗？建议先导出备份。")) return;
+    records=[]; persist(); updateDateStatus(null); renderAll(); toast("已清空");
+  }
+  function download(filename,text,type){
+    var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob); var a=document.createElement("a");
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  }
+  function exportJSON(){ download("疲劳心情睡眠记录_"+localDateString(new Date())+".json", JSON.stringify(records,null,2), "application/json;charset=utf-8"); }
+  function exportCSV(){
+    var lines=[headers.map(function(h){return h[1];}).join(",")];
+    for(var i=0;i<records.length;i++){
+      var r=records[i];
+      var cells=[];
+      for(var j=0;j<headers.length;j++){
+        var key=headers[j][0], val=(key==="emotionTags" ? ((r[key]||[]).join("、")) : valueOr(r[key],""));
+        cells.push(csvCell(val));
+      }
+      lines.push(cells.join(","));
+    }
+    download("疲劳心情睡眠记录_"+localDateString(new Date())+".csv", "\ufeff"+lines.join("\n"), "text/csv;charset=utf-8");
+  }
+  function csvCell(v){ return '"' + String(valueOr(v,"")).replace(/"/g,'""') + '"'; }
+  function importFile(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var incoming = file.name.toLowerCase().lastIndexOf(".json") >= 0 ? JSON.parse(reader.result) : parseCSV(reader.result);
+        if(Object.prototype.toString.call(incoming) !== "[object Array]") throw new Error("格式不正确");
+        mergeRecords(incoming); persist(); populateForSelectedDate(true); renderAll(); toast("导入完成");
+      }catch(err){ alert("导入失败：" + err.message); }
+      e.target.value="";
+    };
+    reader.readAsText(file,"utf-8");
+  }
+  function parseCSV(text){
+    var rows=[], row=[], cell="", inQuotes=false, i, ch, next;
+    text=String(text).replace(/^\ufeff/,"");
+    for(i=0;i<text.length;i++){
+      ch=text[i]; next=text[i+1];
+      if(ch==='"' && inQuotes && next==='"'){ cell+='"'; i++; }
+      else if(ch==='"'){ inQuotes=!inQuotes; }
+      else if(ch===',' && !inQuotes){ row.push(cell); cell=""; }
+      else if((ch==='\n' || ch==='\r') && !inQuotes){ if(ch==='\r' && next==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+      else cell += ch;
+    }
+    if(cell || row.length){ row.push(cell); rows.push(row); }
+    if(rows.length<2) return [];
+    var cnToKey={}; for(i=0;i<headers.length;i++) cnToKey[headers[i][1]]=headers[i][0];
+    var keys=[]; for(i=0;i<rows[0].length;i++) keys.push(cnToKey[rows[0][i]] || rows[0][i]);
+    var out=[];
+    for(i=1;i<rows.length;i++){
+      var has=false; for(var h=0;h<rows[i].length;h++) if(rows[i][h]) has=true; if(!has) continue;
+      var obj={}; for(var k=0;k<keys.length;k++) obj[keys[k]]=rows[i][k] || "";
+      if(typeof obj.emotionTags === "string") obj.emotionTags = obj.emotionTags.split(/[、，,]/).filter(function(s){ return trim(s); }).map(function(s){ return trim(s); });
+      var nums=["sleepHours","nightWake","sleepRecovery","morningFatigue","sleepiness","brainFog","limbHeaviness","bodyAche","moodBurden"];
+      for(k=0;k<nums.length;k++) if(obj[nums[k]] !== "" && obj[nums[k]] !== undefined) obj[nums[k]]=Number(obj[nums[k]]);
+      out.push(obj);
+    }
+    return out;
+  }
+  function mergeRecords(incoming){
+    for(var i=0;i<incoming.length;i++){
+      var r=incoming[i]; if(!r.date) continue;
+      if(!r.updatedAt) r.updatedAt=(new Date()).toISOString();
+      var idx=indexByDate(r.date);
+      if(idx>=0) records[idx]=merge(records[idx], r); else records.push(r);
+    }
+  }
+  function formatTime(iso){
+    if(!iso) return "";
+    try{ var d=new Date(iso); return (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }catch(e){ return ""; }
+  }
+  function pad2(n){ n=String(n); return n.length<2 ? "0"+n : n; }
+  function escapeHtml(s){ return String(valueOr(s,"")).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function escapeAttr(s){ return escapeHtml(s).replace(/'/g,"&#39;"); }
+  function toast(msg){
+    var el=byId("toast"); if(!el) return;
+    el.textContent=msg; el.className="toast show";
+    if(el._t) clearTimeout(el._t);
+    el._t=setTimeout(function(){ el.className="toast"; },1700);
+  }
+})();
+</script>
+</body>
+</html>
